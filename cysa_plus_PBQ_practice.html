@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<!--
+Created by Stan Pieklo and Claude AI Sonet 5.5 on 12/5/26; updated 12/25/26 adding disclaimer, home button and add dark mode;
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CySA+ PBQ practice set</title>
+<script>
+/* Apply a saved theme before the page paints */
+try{var t=localStorage.getItem("pbq-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}
+</script>
+<style>
+:root{
+  --bg:#eef1f5;--surface:#fff;--ink:#16202c;--muted:#566474;--line:#c9d1dc;
+  --accent:#1f4e9e;--accent-ink:#fff;--ok:#12703a;--ok-bg:#e1f4e8;--bad:#a4281e;--bad-bg:#fbe5e2;--zone:#f5f7fa;
+  box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1320;--surface:#172033;--ink:#e8ecf4;--muted:#a5b0c5;--line:#34425f;
+    --accent:#8ab4f8;--accent-ink:#0b1730;--ok:#6fd49a;--ok-bg:#16352a;--bad:#ff9a8f;--bad-bg:#40201d;--zone:#1f2a42;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1320;--surface:#172033;--ink:#e8ecf4;--muted:#a5b0c5;--line:#34425f;
+  --accent:#8ab4f8;--accent-ink:#0b1730;--ok:#6fd49a;--ok-bg:#16352a;--bad:#ff9a8f;--bad-bg:#40201d;--zone:#1f2a42;
+  color-scheme:dark;
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,"Iowan Old Style","Times New Roman",serif}
+main{max-width:900px;margin:0 auto;padding:24px 16px 56px}
+h1{font:700 1.6rem/1.2 "Trebuchet MS","Segoe UI",system-ui,sans-serif;margin:0 0 4px}
+h2{font:700 1.05rem/1.3 "Trebuchet MS","Segoe UI",system-ui,sans-serif;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 16px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px}
+.tab{flex:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);font:700 .88rem "Trebuchet MS","Segoe UI",system-ui,sans-serif;padding:8px 14px;border-radius:6px;min-height:42px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:18px}
+.zones{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.zone{background:var(--zone);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:.92rem}
+.zone b{display:block;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em}
+td code{font-size:.82em;word-break:break-word}
+ol.req{margin:8px 0 0;padding-left:22px}
+ol.req li{margin-bottom:4px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;font-size:.93rem}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:middle}
+th{background:var(--zone);font-weight:700}
+select{width:100%;min-height:40px;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:6px 8px}
+select:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+td.right select{border-color:var(--ok);background:var(--ok-bg)}
+td.wrong select{border-color:var(--bad);background:var(--bad-bg)}
+.mark{display:block;font-size:.78rem;margin-top:3px;min-height:1em}
+td.right .mark{color:var(--ok)}
+td.wrong .mark{color:var(--bad)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.btn{font:700 .95rem "Trebuchet MS","Segoe UI",system-ui,sans-serif;min-height:42px;padding:8px 18px;border-radius:6px;border:1px solid var(--accent);cursor:pointer}
+.primary{background:var(--accent);color:var(--accent-ink)}
+.secondary{background:transparent;color:var(--accent)}
+.score{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;font-weight:700}
+.rev[hidden],.q[hidden]{display:none}
+.exp{margin:0;padding-left:20px}
+.exp li{margin-bottom:8px}
+.board{padding:14px 18px}
+.board .big{font:700 1.5rem/1.2 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+.board .big small{font-size:.9rem;font-weight:400;color:var(--muted)}
+.bar{position:relative;height:12px;background:var(--line);border-radius:6px;margin:10px 0 6px}
+.fill{height:100%;background:var(--accent);border-radius:6px;transition:width .3s}
+.fill.pass{background:var(--ok)}
+.mk{position:absolute;left:80%;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font:.82rem "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+.chip{border:1px solid var(--line);background:var(--zone);border-radius:14px;padding:3px 10px}
+.chip.full{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.note{font-size:.82rem;color:var(--muted);margin:8px 0 0}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.topband{background:#14213d;color:#fff;border-bottom:1px solid #33456f;padding-top:env(safe-area-inset-top,0px)}
+.topband-in{max-width:900px;margin:0 auto;padding:16px 16px 20px}
+.topband h1{margin:0}
+.homebar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.topband .btn{background:transparent;color:#fff;border-color:#8d9cc0}
+.topband .btn:hover{background:#24365f}
+.topband .btn:focus-visible{outline:3px solid #8ab4f8;outline-offset:2px}
+.disclaimer{max-width:640px;margin:32px auto 0;padding:0 8px;font:.78rem/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--muted);text-align:center}
+@media (max-width:620px){.zones{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topband">
+  <div class="topband-in">
+    <div class="homebar"><a class="btn secondary" id="homeLink" href="https://cybit-prof.github.io">&larr; Home</a><button type="button" class="btn secondary" id="themeBtn">Dark mode</button></div>
+    <h1>CySA+ performance-based questions</h1>
+  </div>
+</header>
+<main>
+  <p class="sub">Eight question types covering all four CySA+ domains. Pick a tab, answer every drop-down, then check your work.</p>
+  <div class="panel board" id="board" role="status" aria-live="polite"></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="qs"></div>
+  <p class="disclaimer">This site is an independent educational resource. It is not affiliated with, sponsored by, or endorsed by CompTIA, Inc. CompTIA CySA+ is a trademark of CompTIA, Inc. All other trademarks belong to their respective owners.</p>
+</main>
+
+<script>
+(function(){
+  var IOC=["C2 beaconing","DNS tunneling","Lateral movement scanning","Impossible travel","Data exfiltration","Obfuscated PowerShell","Scheduled backup"],
+      TOOL=["Wireshark","Nmap","SIEM","SOAR","YARA","MITRE ATT&CK","Metasploit"],
+      CVSS=["Attack Vector (AV)","Attack Complexity (AC)","Privileges Required (PR)","User Interaction (UI)","Scope (S)","Confidentiality impact (C)","Remediation Level (RL)"],
+      ACT=["Patch in an emergency change window","Apply a compensating control","Schedule in the next regular patch cycle","Document a risk acceptance","Validate as a false positive and close","Rescan to validate remediation"],
+      PH=["Preparation","Detection and analysis","Containment","Eradication","Recovery","Post-incident activity"],
+      MET=["MTTD","MTTR","MTTC","False positive rate","Patch compliance rate","SLA compliance rate","MTBF"],
+      AUD=["Business risk, impact and trends","IoCs, timelines and technical details","Affected assets and remediation deadlines","Regulatory duties and notification deadlines","Approved external messaging","Full raw logs and packet captures for everyone"],
+      N7=["1","2","3","4","5","6","7"];
+
+  var Q=[
+  {tab:"Indicators of compromise",obj:"1.2 Indicators of malicious activity",time:"5–8 min",
+   intro:'<p>You are triaging SIEM alerts. Match each observation to the <b>most likely activity</b>. One option is a distractor, and none is used twice.</p>',
+   cols:["Observation","Most likely activity"],
+   rows:[["A workstation sends a small HTTPS request to the same external IP exactly every 60 seconds",[IOC,IOC[0]]],
+         ["One host makes thousands of DNS queries with long, encoded subdomains to a single domain",[IOC,IOC[1]]],
+         ["One internal host connects to hundreds of other hosts on TCP 445 within minutes",[IOC,IOC[2]]],
+         ["A user signs in from two countries 10 minutes apart",[IOC,IOC[3]]],
+         ["A 4 GB encrypted archive is uploaded at 3 a.m. to an unfamiliar cloud storage service",[IOC,IOC[4]]],
+         ["PowerShell starts with a very long Base64-encoded command",[IOC,IOC[5]]]],
+   exp:["Regular, fixed-interval callbacks are classic <b>command-and-control beaconing</b>.","Many long, encoded subdomain lookups indicate <b>DNS tunneling</b>, often used to hide data or C2 traffic.","One host contacting many others on SMB suggests internal scanning for <b>lateral movement</b>.","Logins from distant places in an impossible time frame suggest <b>impossible travel</b>, which points to account compromise.","Large, unusual, off-hours uploads to unknown services suggest <b>data exfiltration</b>.","An encoded command line is a common way to <b>obfuscate</b> malicious PowerShell.","<b>Scheduled backup</b> is the distractor. None of these observations matches a normal backup job."]},
+
+  {tab:"Security tools",obj:"1.3 Tools and techniques for malicious activity",time:"4–6 min",
+   intro:'<p>Match each task to the <b>best</b> tool or framework. One option is a distractor, and none is used twice.</p>',
+   cols:["Task","Best tool"],
+   rows:[["Capture and dissect packets to analyze a protocol problem",[TOOL,TOOL[0]]],
+         ["Discover live hosts and open ports on a network segment",[TOOL,TOOL[1]]],
+         ["Aggregate and correlate logs from many sources into alerts",[TOOL,TOOL[2]]],
+         ["Automatically run a playbook that isolates a host and opens a ticket",[TOOL,TOOL[3]]],
+         ["Write pattern-matching rules that identify malware families in files",[TOOL,TOOL[4]]],
+         ["Map observed adversary behavior to known tactics and techniques",[TOOL,TOOL[5]]]],
+   exp:["<b>Wireshark</b> is a packet analyzer.","<b>Nmap</b> performs host discovery and port scanning.","A <b>SIEM</b> collects and correlates log data.","<b>SOAR</b> automates response with playbooks and integrations.","<b>YARA</b> rules match patterns in files or memory to classify malware.","<b>MITRE ATT&amp;CK</b> catalogs adversary tactics and techniques for detection and hunting.","<b>Metasploit</b> is the distractor. It is an exploitation framework, not a tool for these defensive tasks."]},
+
+  {tab:"CVSS metrics",obj:"2.2 Analyze vulnerability scan output",time:"4–6 min",
+   intro:'<p>Match each description to the <b>CVSS base metric</b> it defines. One option is a distractor, and none is used twice.</p>',
+   cols:["Description","Metric"],
+   rows:[["Whether the attack can be launched over the network or needs physical access",[CVSS,CVSS[0]]],
+         ["Conditions outside the attacker’s control that must exist, such as a race condition",[CVSS,CVSS[1]]],
+         ["The level of account access the attacker needs before exploiting the flaw",[CVSS,CVSS[2]]],
+         ["Whether a victim must click a link or open a file for the exploit to work",[CVSS,CVSS[3]]],
+         ["Whether the exploit can affect components beyond the vulnerable one",[CVSS,CVSS[4]]],
+         ["How much information could be disclosed to the attacker",[CVSS,CVSS[5]]]],
+   exp:["<b>Attack Vector</b> ranges from network to adjacent, local and physical.","<b>Attack Complexity</b> is low or high depending on how many special conditions are needed.","<b>Privileges Required</b> is none, low or high.","<b>User Interaction</b> is none or required.","<b>Scope</b> is unchanged or changed, depending on whether other components are affected.","<b>Confidentiality</b>, integrity and availability impacts describe the damage if exploited.","<b>Remediation Level</b> is the distractor. It is a temporal metric, not a base metric."]},
+
+  {tab:"Prioritize & respond",obj:"2.3 / 2.4 Prioritize and mitigate vulnerabilities",time:"5–8 min",
+   intro:'<p>Choose the <b>best action</b> for each vulnerability finding. Each action is used once.</p>',
+   cols:["Finding","Best action"],
+   rows:[["Critical remote code execution flaw on an internet-facing server, with active exploitation reported",[ACT,ACT[0]]],
+         ["Legacy ERP system has a serious flaw, but the vendor has no patch and it can’t be replaced yet",[ACT,ACT[1]]],
+         ["Medium-severity flaw on internal workstations with no known exploit",[ACT,ACT[2]]],
+         ["Low-risk flaw on an isolated lab system; the fix would cost more than the risk, and management agrees",[ACT,ACT[3]]],
+         ["Scanner flags an old version number, but the vendor’s backported fix is already installed",[ACT,ACT[4]]],
+         ["A server was patched yesterday and you need evidence the flaw is gone",[ACT,ACT[5]]]],
+   exp:["Active exploitation of an exposed critical flaw justifies an <b>emergency change</b>.","When patching isn’t possible, use a <b>compensating control</b> such as segmentation, a WAF or virtual patching.","Lower-severity items with no known exploit fit the <b>regular patch cycle</b>.","<b>Risk acceptance</b> must be documented and approved by the business owner.","Version-based detections can be <b>false positives</b> when fixes are backported, so verify before acting.","A <b>rescan</b> validates that remediation worked."]},
+
+  {tab:"Kill chain order",obj:"3.1 Attack methodology frameworks",time:"4–6 min",
+   intro:'<p>A phishing campaign hit the finance team. The attacker actions below are shuffled. Number them <b>1 to 7</b> in the order of the <b>Cyber Kill Chain</b>.</p>',
+   cols:["Attacker action","Order"],
+   rows:[["The malware beacons to a server the attacker controls",[N7,"6"]],
+         ["The attacker copies data out of the network",[N7,"7"]],
+         ["A macro-enabled attachment is emailed to the finance team",[N7,"3"]],
+         ["The attacker researches employees on social media and scans public web servers",[N7,"1"]],
+         ["The macro runs and exploits a vulnerability on the workstation",[N7,"4"]],
+         ["The attacker pairs a remote-access trojan with a document exploit",[N7,"2"]],
+         ["A backdoor is installed so access survives a reboot",[N7,"5"]]],
+   exp:["The phases are: <b>reconnaissance → weaponization → delivery → exploitation → installation → command and control → actions on objectives</b>.","Reconnaissance gathers information. Weaponization builds the payload.","Delivery sends it, and exploitation triggers it.","Installation creates persistence, and command and control opens a remote channel.","Actions on objectives is the attacker’s goal, such as exfiltration. Breaking the chain at any earlier phase stops the attack."]},
+
+  {tab:"Incident response phases",obj:"3.2 Incident response activities",time:"4–6 min",
+   intro:'<p>Match each activity to the <b>incident response phase</b> it belongs to. Each phase is used once.</p>',
+   cols:["Activity","Phase"],
+   rows:[["Writing the incident response plan and running a tabletop exercise",[PH,PH[0]]],
+         ["Correlating EDR alerts to confirm a host is compromised and determine the scope",[PH,PH[1]]],
+         ["Isolating the infected host and disabling the compromised account",[PH,PH[2]]],
+         ["Removing the malware, closing the exploited hole and rebuilding the host",[PH,PH[3]]],
+         ["Restoring service from clean backups and monitoring closely",[PH,PH[4]]],
+         ["Holding a lessons-learned meeting and updating the playbooks",[PH,PH[5]]]],
+   exp:["<b>Preparation</b> happens before any incident: plans, tools, training and exercises.","<b>Detection and analysis</b> confirms and scopes the incident.","<b>Containment</b> limits the damage and stops the spread.","<b>Eradication</b> removes the cause: malware, persistence and the vulnerability.","<b>Recovery</b> returns systems to normal operation and watches for reinfection.","<b>Post-incident activity</b> captures lessons learned and improves the process."]},
+
+  {tab:"Security metrics",obj:"4.1 / 4.2 Reporting and metrics",time:"4–6 min",
+   intro:'<p>Match each description to the correct <b>metric</b>. One option is a distractor, and none is used twice.</p>',
+   cols:["Description","Metric"],
+   rows:[["Average time between an incident starting and the SOC detecting it",[MET,MET[0]]],
+         ["Average time to fully resolve an incident and recover",[MET,MET[1]]],
+         ["Average time from detection to containment of a threat",[MET,MET[2]]],
+         ["Percentage of alerts that turn out to be benign",[MET,MET[3]]],
+         ["Percentage of assets that have all required patches installed",[MET,MET[4]]],
+         ["Percentage of vulnerabilities fixed within the time required by policy",[MET,MET[5]]]],
+   exp:["<b>MTTD</b> (mean time to detect) measures how quickly threats are noticed.","<b>MTTR</b> (mean time to respond or recover) covers resolution.","<b>MTTC</b> (mean time to contain) shows how fast the spread is stopped.","A high <b>false positive rate</b> signals noisy detections that waste analyst time.","<b>Patch compliance</b> shows how well assets are kept up to date.","<b>SLA compliance</b> tracks remediation against the deadlines in policy.","<b>MTBF</b> (mean time between failures) is the distractor. It measures reliability of equipment, not security operations."]},
+
+  {tab:"Stakeholder reporting",obj:"4.2 Incident response reporting and communication",time:"4–6 min",
+   intro:'<p>After a breach you must tailor communication to each audience. Choose what each audience <b>most needs</b>. One option is a distractor, and none is used twice.</p>',
+   cols:["Audience","Most needs"],
+   rows:[["Executives",[AUD,AUD[0]]],
+         ["SOC analysts and incident responders",[AUD,AUD[1]]],
+         ["System owners",[AUD,AUD[2]]],
+         ["Legal and compliance",[AUD,AUD[3]]],
+         ["Public relations",[AUD,AUD[4]]]],
+   exp:["Executives need <b>business risk, impact and trends</b>, not packet-level detail.","Technical teams need <b>IoCs, timelines and technical details</b> to hunt and contain.","System owners need to know <b>which assets are affected and what they must fix by when</b>.","Legal and compliance need <b>regulatory duties and notification deadlines</b>.","Public relations should use <b>approved external messaging</b> so statements are accurate and consistent.","<b>Full raw logs for everyone</b> is the distractor. Sharing it widely adds noise and can expose sensitive data."]}
+  ];
+
+  var tabs=document.getElementById("tabs"),qs=document.getElementById("qs"),state=[],confirming=false;
+
+  function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+
+  function shuffled(a){a=a.slice();for(var j=a.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),t=a[j];a[j]=a[k];a[k]=t;}return a;}
+  function fillOptions(s,list){
+    s.innerHTML="";
+    s.appendChild(new Option("Select…",""));
+    var keepOrder=list.every(function(v){return /^\d+$/.test(v);});
+    (keepOrder?list:shuffled(list)).forEach(function(v){s.appendChild(new Option(v,v));});
+  }
+
+  function build(q,i){
+    var wrap=el("section","q"),panel=el("div","panel"),inputs=[];
+    wrap.id="q"+i;
+    panel.appendChild(el("h2","",q.tab+" <span style='font-weight:400;color:var(--muted)'>· "+q.obj+" · "+q.time+"</span>"));
+    panel.appendChild(el("div","",q.intro));
+    var sc=el("div","scroll"),t=el("table"),th=el("thead"),hr=el("tr");
+    q.cols.forEach(function(c){hr.appendChild(el("th","",c));});th.appendChild(hr);t.appendChild(th);
+    var tb=el("tbody");
+    q.rows.forEach(function(r,ri){
+      var tr=el("tr");
+      r.forEach(function(cell,ci){
+        var td=el("td");
+        if(typeof cell==="string"){td.innerHTML=cell;}
+        else{
+          var s=document.createElement("select");
+          s.setAttribute("aria-label","Row "+(ri+1)+", "+q.cols[ci]);
+          fillOptions(s,cell[0]);
+          var m=el("span","mark");td.appendChild(s);td.appendChild(m);
+          var o={sel:s,td:td,mark:m,ans:cell[1],list:cell[0]};inputs.push(o);
+          s.addEventListener("change",function(){td.className="";m.textContent="";});
+        }
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);sc.appendChild(t);panel.appendChild(sc);
+    var act=el("div","actions"),chk=el("button","btn primary","Check answers"),rst=el("button","btn secondary","Reset"),score=el("span","score");
+    chk.type=rst.type="button";score.setAttribute("role","status");score.setAttribute("aria-live","polite");
+    act.appendChild(chk);act.appendChild(rst);act.appendChild(score);panel.appendChild(act);
+    var rev=el("div","panel rev");rev.hidden=true;
+    rev.appendChild(el("h2","","Explanation"));
+    var ul=el("ul","exp");q.exp.forEach(function(x){ul.appendChild(el("li","",x));});rev.appendChild(ul);
+    wrap.appendChild(panel);wrap.appendChild(rev);
+
+    chk.addEventListener("click",function(){
+      var right=0;
+      inputs.forEach(function(x){
+        var ok=x.sel.value===x.ans;if(ok)right++;
+        x.td.className=ok?"right":"wrong";
+        x.mark.textContent=ok?"Correct":(x.sel.value?"Incorrect":"Not answered");
+      });
+      var n=inputs.length;
+      score.textContent=right+" of "+n+" correct. "+(right===n?"Full credit.":(right>=n*2/3?"Partial credit.":"Review the explanation and try again."));
+      rev.hidden=false;
+      state[i].tab.textContent=q.tab+(right===n?" ✓":"");
+      state[i].right=right;state[i].done=true;state[i].tries++;render();
+    });
+    function clearQ(){
+      inputs.forEach(function(x){fillOptions(x.sel,x.list);x.td.className="";x.mark.textContent="";});
+      score.textContent="";rev.hidden=true;
+    }
+    rst.addEventListener("click",function(){
+      clearQ();state[i].tab.textContent=q.tab;
+      state[i].right=0;state[i].done=false;render();
+    });
+    wrap.resetQ=clearQ;
+    return wrap;
+  }
+
+  function render(){
+    var tot=0,got=0,done=0,h="";
+    state.forEach(function(s){tot+=s.n;got+=s.right;if(s.done)done++;});
+    var pct=tot?Math.round(got/tot*100):0,all=done===state.length,pass=pct>=80;
+    var status=all?(pass?"Above the 80% practice target.":"Below the 80% practice target."):done+" of "+state.length+" questions checked.";
+    h+='<div class="big">'+got+' / '+tot+' points <small>('+pct+'%)</small></div>';
+    h+='<div class="bar"><div class="fill'+(pass&&all?' pass':'')+'" style="width:'+pct+'%"></div><div class="mk" title="80% target"></div></div>';
+    h+='<div>'+status+'</div><div class="chips">';
+    state.forEach(function(s){
+      h+='<span class="chip'+(s.done&&s.right===s.n?' full':'')+'">'+s.name+': '+(s.done?s.right+'/'+s.n:'–/'+s.n)+(s.tries?' · '+s.tries+(s.tries===1?' try':' tries'):'')+'</span>';
+    });
+    h+='</div><div class="actions">';
+    if(confirming){
+      h+='<span class="score">Reset all answers, scores and tries?</span><button type="button" class="btn primary" id="resetYes">Yes, reset</button><button type="button" class="btn secondary" id="resetNo">Cancel</button>';
+    }else{
+      h+='<button type="button" class="btn secondary" id="resetAll">Reset all</button>';
+    }
+    h+='</div><p class="note">1 point per correct drop-down. Unchecked questions count as 0. The 80% line is a practice benchmark, not CompTIA’s official scaled scoring (100–900, 750 to pass).</p>';
+    document.getElementById("board").innerHTML=h;
+    var ra=document.getElementById("resetAll"),ry=document.getElementById("resetYes"),rn=document.getElementById("resetNo");
+    if(ra)ra.addEventListener("click",function(){confirming=true;render();document.getElementById("resetYes").focus();});
+    if(rn)rn.addEventListener("click",function(){confirming=false;render();document.getElementById("resetAll").focus();});
+    if(ry)ry.addEventListener("click",resetAll);
+  }
+
+  function resetAll(){
+    state.forEach(function(s){
+      s.wrap.resetQ();s.tab.textContent=s.name;
+      s.right=0;s.done=false;s.tries=0;
+    });
+    confirming=false;show(0);render();
+    document.getElementById("resetAll").focus();
+    window.scrollTo(0,0);
+  }
+
+  function show(i){
+    state.forEach(function(s,k){
+      s.wrap.hidden=k!==i;
+      s.tab.setAttribute("aria-selected",k===i?"true":"false");
+    });
+  }
+
+  Q.forEach(function(q,i){
+    var b=el("button","tab",q.tab);b.type="button";b.setAttribute("role","tab");
+    b.addEventListener("click",function(){show(i);});
+    tabs.appendChild(b);
+    var w=build(q,i);qs.appendChild(w);
+    var cnt=0;q.rows.forEach(function(r){r.forEach(function(c){if(typeof c!=="string")cnt++;});});
+    state.push({tab:b,wrap:w,n:cnt,right:0,done:false,tries:0,name:q.tab});
+  });
+  document.getElementById("homeLink").addEventListener("click",function(e){
+    var progress=state.some(function(s){return s.done||s.tries>0;});
+    if(progress&&!confirm("Leave this page? Progress isn\u2019t saved and will be lost."))e.preventDefault();
+  });
+  show(0);render();
+
+  /* Dark mode: follows the device until the visitor picks a theme */
+  var root=document.documentElement,themeBtn=document.getElementById("themeBtn"),
+      mq=window.matchMedia("(prefers-color-scheme:dark)");
+  function isDark(){var t=root.getAttribute("data-theme");return t?t==="dark":mq.matches;}
+  function labelTheme(){themeBtn.textContent=isDark()?"Light mode":"Dark mode";}
+  themeBtn.addEventListener("click",function(){
+    var t=isDark()?"light":"dark";
+    root.setAttribute("data-theme",t);
+    try{localStorage.setItem("pbq-theme",t);}catch(e){}
+    labelTheme();
+  });
+  if(mq.addEventListener)mq.addEventListener("change",labelTheme);
+  labelTheme();
+})();
+</script>
+</body>
+</html>
